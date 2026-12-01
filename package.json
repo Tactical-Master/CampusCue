@@ -1,0 +1,89 @@
+{
+  "name": "campuscue",
+  "private": true,
+  "version": "1.0.0",
+  "description": "知生 CampusCue：面向高校辅导员的本地优先学生工作台。",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs",
+    "dev:server": "node server/server.mjs",
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:server": "node --test server/*.test.mjs",
+    "preview": "node server/server.mjs",
+    "start:desktop": "electron .",
+    "dist:desktop": "node scripts/build-desktop.mjs",
+    "package:portable": "node scripts/build-desktop.mjs --portable-only",
+    "verify:clean": "node scripts/verify-clean-package.mjs",
+    "icon:generate": "python build/render_icon.py"
+  },
+  "build": {
+    "appId": "com.campuscue.desktop",
+    "productName": "CampusCue",
+    "buildVersion": "1.0.0.1",
+    "buildNumber": "1",
+    "extraMetadata": {
+      "displayVersion": "1.0.0.1",
+      "shortVersionWindows": "1.0.0.1"
+    },
+    "asar": false,
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
+    "compression": "normal",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "server/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "CampusCue",
+      "uninstallDisplayName": "CampusCue"
+    },
+    "portable": {
+      "requestExecutionLevel": "user",
+      "unicode": true
+    }
+  },
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "lucide-react": "^1.83.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.20",
+    "write-excel-file": "^4.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "oxlint": "^1.94.0",
+    "playwright-core": "^1.65.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}

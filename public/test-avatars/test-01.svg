@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="600" viewBox="0 0 480 600">
+  <rect width="480" height="600" rx="36" fill="#e0e7ff"/>
+  <circle cx="240" cy="205" r="92" fill="#4f46e5" opacity="0.18"/>
+  <path d="M105 510c8-113 61-170 135-170s127 57 135 170" fill="#4f46e5" opacity="0.18"/>
+  <circle cx="240" cy="190" r="64" fill="#4f46e5"/>
+  <path d="M132 478c12-91 51-137 108-137s96 46 108 137" fill="#4f46e5"/>
+  <text x="240" y="565" text-anchor="middle" font-family="Microsoft YaHei, Arial, sans-serif" font-size="42" font-weight="700" fill="#4f46e5">测试学生01</text>
+</svg>
