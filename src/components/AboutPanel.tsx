@@ -152,7 +152,6 @@ export default function AboutPanel({
           <div><dt>GitHub 主页</dt><dd><a href={PROJECT_MAINTAINER.profileUrl} target="_blank" rel="noopener noreferrer">@{PROJECT_MAINTAINER.githubHandle}</a></dd></div>
           <div><dt>项目仓库</dt><dd><a href={PROJECT_MAINTAINER.repositoryUrl} target="_blank" rel="noopener noreferrer">{PROJECT_MAINTAINER.repositoryUrl}</a></dd></div>
         </dl>
-        <div className="about-note"><Info size={16} aria-hidden="true" /><p>项目为私有仓库，查看源码或下载发布包需登录有访问权限的 GitHub 账号。</p></div>
       </section>
 
       <div className="about-footer-note"><GraduationCap size={15} /><span>{APP_FULL_NAME} · 让信息录入更轻松，让学生工作更有依据。</span></div>

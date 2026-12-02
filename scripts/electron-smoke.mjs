@@ -151,14 +151,14 @@ const github = await window.evaluate(() => {
   if (!section || !section.getClientRects().length) return null;
   return {
     maintainer: ['ZhaoGongZi', 'Tactical-Master'].every((value) => section.textContent.includes(value)),
-    privateNotice: section.textContent.includes('私有仓库'),
+    hasAccessNotice: /私有仓库|需登录|有访问权限/.test(section.textContent),
     links: Array.from(section.querySelectorAll('a'), (link) => ({
       href: link.href,
       opensExternally: link.target === '_blank' && link.relList.contains('noopener'),
     })),
   };
 });
-if (!github?.maintainer || !github.privateNotice || ![
+if (!github?.maintainer || github.hasAccessNotice || ![
   'https://github.com/Tactical-Master',
   'https://github.com/Tactical-Master/CampusCue',
 ].every((href) => github.links.some((link) => link.href === href && link.opensExternally))) {
