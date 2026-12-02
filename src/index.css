@@ -1499,6 +1499,7 @@ input.switch:checked::after { transform: translateX(16px); }
 .about-info-list > div:last-child { border-bottom: 0; }
 .about-info-list dt { color: var(--muted); }
 .about-info-list dd { min-width: 0; overflow-wrap: anywhere; color: #465269; text-align: right; }
+.about-info-list a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .about-info-list code, .about-directory code { padding: 3px 6px; color: #5b4db3; border-radius: 4px; background: #f5f3ff; font-family: "Cascadia Code", Consolas, monospace; font-size: 9.5px; }
 .about-feature-list { display: grid; gap: 10px; padding: 2px 20px 15px; }
 .about-feature-list li { display: flex; align-items: center; gap: 9px; color: #4e5a71; font-size: 11px; }

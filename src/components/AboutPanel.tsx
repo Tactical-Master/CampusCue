@@ -4,13 +4,14 @@ import {
   Database,
   GraduationCap,
   HardDrive,
+  Link2,
   Info,
   MonitorSmartphone,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { Badge, Button } from './ui';
-import { APP_ENGLISH_NAME, APP_FULL_NAME, APP_ID, APP_NAME, APP_VERSION } from '../appInfo';
+import { APP_ENGLISH_NAME, APP_FULL_NAME, APP_ID, APP_NAME, APP_VERSION, PROJECT_MAINTAINER } from '../appInfo';
 import { FIELD_KEYS } from '../data';
 
 const platformNames: Record<string, string> = {
@@ -143,6 +144,16 @@ export default function AboutPanel({
           </ol>
         </section>
       </div>
+
+      <section className="panel about-card" aria-labelledby="about-github-title">
+        <div className="panel-heading"><div><h3 id="about-github-title">开发者与 GitHub</h3><p>查看项目维护者主页与代码仓库</p></div><Link2 size={20} aria-hidden="true" /></div>
+        <dl className="about-info-list">
+          <div><dt>项目维护者</dt><dd>{PROJECT_MAINTAINER.displayName}</dd></div>
+          <div><dt>GitHub 主页</dt><dd><a href={PROJECT_MAINTAINER.profileUrl} target="_blank" rel="noopener noreferrer">@{PROJECT_MAINTAINER.githubHandle}</a></dd></div>
+          <div><dt>项目仓库</dt><dd><a href={PROJECT_MAINTAINER.repositoryUrl} target="_blank" rel="noopener noreferrer">{PROJECT_MAINTAINER.repositoryUrl}</a></dd></div>
+        </dl>
+        <div className="about-note"><Info size={16} aria-hidden="true" /><p>项目为私有仓库，查看源码或下载发布包需登录有访问权限的 GitHub 账号。</p></div>
+      </section>
 
       <div className="about-footer-note"><GraduationCap size={15} /><span>{APP_FULL_NAME} · 让信息录入更轻松，让学生工作更有依据。</span></div>
     </div>

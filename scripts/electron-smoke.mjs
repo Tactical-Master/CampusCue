@@ -146,6 +146,25 @@ const about = await window.evaluate(() => ({
 if (about.title !== '知生' || about.version !== 'v1.0.0.1' || about.desktopVersion !== '1.0.0.1' || about.featureCount !== 6 || about.tabCount !== 5 || !about.runtime?.electron) {
   throw new Error(`关于板块信息不完整：${JSON.stringify(about)}`);
 }
+const github = await window.evaluate(() => {
+  const section = document.querySelector('section[aria-labelledby="about-github-title"]');
+  if (!section || !section.getClientRects().length) return null;
+  return {
+    maintainer: ['ZhaoGongZi', 'Tactical-Master'].every((value) => section.textContent.includes(value)),
+    privateNotice: section.textContent.includes('私有仓库'),
+    links: Array.from(section.querySelectorAll('a'), (link) => ({
+      href: link.href,
+      opensExternally: link.target === '_blank' && link.relList.contains('noopener'),
+    })),
+  };
+});
+if (!github?.maintainer || !github.privateNotice || ![
+  'https://github.com/Tactical-Master',
+  'https://github.com/Tactical-Master/CampusCue',
+].every((href) => github.links.some((link) => link.href === href && link.opensExternally))) {
+  await app.close();
+  throw new Error(`关于页面未正确显示维护者及 GitHub 链接：${JSON.stringify(github)}`);
+}
 await window.screenshot({ path: path.join(screenshotDirectory, 'about-preview.png') });
 await window.evaluate(() => {
   const shell = document.querySelector('.main-shell');

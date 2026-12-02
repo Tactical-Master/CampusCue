@@ -36,7 +36,11 @@ async function privateMarkers() {
     const state = JSON.parse(await readFile(stateFile, 'utf8')).state;
     if (state?.currentUser?.name && !state.currentUser.name.startsWith('测试')) identifiers.add(state.currentUser.name);
     for (const student of state?.students ?? []) {
+      const seedNumber = /^TEST-0(0[1-9]|1[0-9]|2[0-4])$/.exec(String(student.学号 ?? ''));
+      const builtInStudent = seedNumber && student.姓名 === `测试学生${seedNumber[1]}`;
       for (const key of ['学号', '身份证号', '联系方式1', '联系方式2', '邮箱号', 'QQ号']) {
+        // The shipped demo IDs are public fixtures, not locally imported identifiers.
+        if (key === '学号' && builtInStudent) continue;
         const value = String(student[key] ?? '').trim();
         if (value.length >= 5) identifiers.add(value);
       }
