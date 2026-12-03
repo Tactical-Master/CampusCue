@@ -8,7 +8,34 @@
 
 ## 界面预览
 
-![知生 CampusCue 工作台](docs/screenshots/desktop-preview.png)
+以下是 Windows 桌面版的实拍截图，使用软件自带的虚构示例资料。点击功能截图可查看原图。
+
+### 工作台首页
+
+![知生 CampusCue 工作台首页](docs/screenshots/desktop-preview.png)
+
+### 学生管理
+
+| 学生总览 | 班级照片墙 |
+| --- | --- |
+| [![学生总览：按班级筛选与查看学生档案](docs/screenshots/student-overview.png)](docs/screenshots/student-overview.png) | [![班级照片墙：浏览示例头像与学生信息卡片](docs/screenshots/class-photo-wall.png)](docs/screenshots/class-photo-wall.png) |
+| 搜索和筛选学生，维护标签、班委职务及档案字段。 | 按班级浏览照片和信息卡片，自定义显示字段。 |
+
+| 认人挑战 | 信息一键导入 |
+| --- | --- |
+| [![认人挑战：配置挑战范围与抽取人数](docs/screenshots/recognition-challenge.png)](docs/screenshots/recognition-challenge.png) | [![学生信息导入：标准模板与导入向导](docs/screenshots/student-import.png)](docs/screenshots/student-import.png) |
+| 按班级或年级练习，也可以指定随机挑战人数。 | 通过模板和向导完成字段映射、校验与批量入库。 |
+
+### 学生日常事务
+
+| 风险预警 | 待办中心 |
+| --- | --- |
+| [![风险预警：查看风险等级与处置状态](docs/screenshots/risk-alerts.png)](docs/screenshots/risk-alerts.png) | [![待办中心：筛选任务与查看处理进度](docs/screenshots/todo-center.png)](docs/screenshots/todo-center.png) |
+| 查看风险等级和处置进度，跟踪核验、协同与复盘。 | 按状态、优先级和来源筛选事务，记录处理结果。 |
+
+### 数据看板
+
+[![数据看板：工作进展、班级对比和风险处置](docs/screenshots/analytics.png)](docs/screenshots/analytics.png)
 
 ## 主要功能
 
@@ -114,9 +141,10 @@ npm run package:portable
 
 - `package.json` 使用标准语义化版本 `1.0.0`，保证 npm 和构建工具兼容。
 - `build.buildVersion` 使用 Windows 显示版本 `1.0.0.1`，界面、安装包和免安装包均展示该版本。
-- 每次发布使用新的版本号。打包脚本发现同名文件时会停止，不会覆盖现有安装包。
-- 本地历史安装包保留在 `release/archive/`，不随源码提交；早期包仅供本机留存，公开发布前须单独核查。
-- 发布到 GitHub 时，建议创建独立的版本标签（如 `v1.0.0.1`），只把当前版通过隐私检查的安装包和免安装包作为 Release 附件上传。
+- **每个版本独立发布。** 每次软件更新先在本地完成构建、运行验证和隐私检查，再创建新的版本标签和独立的 [GitHub Release](https://github.com/Tactical-Master/CampusCue/releases)，上传文件名带版本号的 Windows 安装版和免安装版。
+- **历史版本全部保留。** 不删除历史 Release，也不删除或覆盖其中的安装版、免安装版；不使用 `--clobber` 替换已发布附件。本地打包脚本遇到同名文件会停止，历史安装包保存在 `release/archive/`，不随源码提交。
+- **每版写明实际变化。** 发布说明按需列出「新增功能」「改进」「修复」，说明相较上一版本改了什么；安装或升级有注意事项时单独说明。首版没有可对比的历史版本，只列当时已支持的功能。
+- 仅修改 README 或截图时，只同步文档，不重新打包、不创建新的软件 Release。
 
 ## 本地文件结构
 
