@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import JSZip from 'jszip';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { build: { buildVersion: expectedVersion } } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const portableDirectory = process.env.SMOKE_PORTABLE_DIR ? path.resolve(process.env.SMOKE_PORTABLE_DIR) : undefined;
 const executable = process.env.SMOKE_EXECUTABLE
   ? path.resolve(process.env.SMOKE_EXECUTABLE)
@@ -103,7 +104,7 @@ const initial = await window.evaluate(async () => {
     health: await (await fetch('/api/health')).json(),
   };
 });
-if (initial.title !== '知生 CampusCue · 学生工作门户' || !initial.desktop || initial.desktopVersion !== '1.0.0.1' || initial.students !== 24 || initial.userName !== '测试管理员' || !initial.allTestStudents || initial.legacyPresent || initial.health.photoCount !== 0) {
+if (initial.title !== '知生 CampusCue · 学生工作门户' || !initial.desktop || initial.desktopVersion !== expectedVersion || initial.students !== 24 || initial.userName !== '测试管理员' || !initial.allTestStudents || initial.legacyPresent || initial.health.photoCount !== 0) {
   throw new Error(`Clean test-data initialization failed: ${JSON.stringify(initial)}`);
 }
 const normalizePath = (value) => path.resolve(value).toLowerCase();
@@ -143,7 +144,7 @@ const about = await window.evaluate(() => ({
   featureCount: document.querySelectorAll('.about-feature-list li').length,
   tabCount: document.querySelectorAll('.settings-nav > button').length,
 }));
-if (about.title !== '知生' || about.version !== 'v1.0.0.1' || about.desktopVersion !== '1.0.0.1' || about.featureCount !== 6 || about.tabCount !== 5 || !about.runtime?.electron) {
+if (about.title !== '知生' || about.version !== `v${expectedVersion}` || about.desktopVersion !== expectedVersion || about.featureCount !== 6 || about.tabCount !== 5 || !about.runtime?.electron) {
   throw new Error(`关于板块信息不完整：${JSON.stringify(about)}`);
 }
 const github = await window.evaluate(() => {
@@ -304,5 +305,40 @@ if (normalizePath(renamedProductMigration.health.dataDirectory) !== normalizePat
 }
 const previousProductCacheAfter = await readFile(path.join(previousProductCache, 'state.json'));
 if (!previousProductCacheBefore.equals(previousProductCacheAfter)) throw new Error('旧产品缓存数据被意外修改。');
-await app.close();
+
+// A real-use record in a workspace that still has the demo account must not inherit sample details.
+try {
+  await window.evaluate(async () => {
+    const { state, revision } = await (await fetch('/api/state')).json();
+    const student = { ...state.students[0], 姓名: '虚构正式档案', 学号: 'QA-PROFILE-01', 专项: '游泳', photoUrl: '', tags: ['学业预警'] };
+    state.students.push(student);
+    state.talks.push({ ...state.talks[0], id: 'qa-profile-talk', studentNos: [student.学号], summary: '仅用于回归验证的本地谈话记录' });
+    state.risks.push({ ...state.risks[0], id: 'qa-profile-risk', studentNo: student.学号, title: '仅用于回归验证的本地风险记录' });
+    const result = await fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state, baseRevision: revision }) });
+    if (!result.ok) throw new Error(`不能写入隔离测试档案：${result.status}`);
+  });
+  await window.reload();
+  await window.evaluate(() => { window.location.hash = '/students/QA-PROFILE-01'; });
+  await window.getByRole('heading', { name: '虚构正式档案' }).waitFor({ timeout: 10000 });
+  const summary = await window.locator('.summary-facts').innerText();
+  if (!summary.includes('学业预警标签') || !summary.includes('已标记') || summary.includes('资助状态')) throw new Error('档案概览未区分学业标签与实际学业、资助记录。');
+  const sampleTabs = [['学业', '运动生理学'], ['考勤请假', '运动生理学课程缺勤'], ['资助困难', '国家助学金'], ['班团成长', '累计32小时'], ['就业发展', '继续深造']];
+  for (const [tab, example] of sampleTabs) {
+    await window.getByRole('tab', { name: tab, exact: true }).click();
+    const profile = await window.locator('.profile-main').innerText();
+    if (!profile.includes('暂无记录') || profile.includes(example) || /数据来源：/.test(profile)) throw new Error(`未录入的正式档案在“${tab}”仍显示演示内容。`);
+  }
+  for (const [tab, record] of [['谈话走访', '仅用于回归验证的本地谈话记录'], ['风险帮扶', '仅用于回归验证的本地风险记录']]) {
+    await window.getByRole('tab', { name: tab, exact: true }).click();
+    await window.getByText(record, { exact: true }).waitFor({ timeout: 10000 });
+  }
+  await window.evaluate(() => { window.location.hash = '/students/TEST-001'; });
+  await window.getByRole('heading', { name: '测试学生01' }).waitFor({ timeout: 10000 });
+  for (const tab of ['学业', '考勤请假', '资助困难', '班团成长', '就业发展']) {
+    await window.getByRole('tab', { name: tab, exact: true }).click();
+    await window.getByText('虚构示例', { exact: true }).waitFor({ timeout: 10000 });
+  }
+} finally {
+  await app.close();
+}
 console.log(JSON.stringify({ ok: true, initial, cacheDataDirectory: testData, programDataExistedBefore: Boolean(programDataBefore), programDataUnchanged: programDataAfter === programDataBefore, persistedAfterRestart: persisted, riskDeletion, backupPhotoCount: photoEntries.length, restored, migratedToCache: true, riskDeletionPersistedAfterMigration: migrated.riskDeletionPersisted, migrationSourceUntouched: true, legacyDataUntouched: true, renamedProductCacheMigrated: true }, null, 2));

@@ -4,7 +4,7 @@
 
 知生 CampusCue 将学生档案、班级照片墙、信息导入、认人挑战、风险预警、谈心谈话和待办中心整合到一个桌面应用中。业务数据、照片、偏好和操作日志均保存到本机文件，关闭程序或电脑后仍可继续使用。
 
-当前版本：**1.0.0.1**。这是 CampusCue 品牌的首个正式版本，安装目录、程序文件和分发包均使用英文名称。
+当前版本：**1.0.0.2**。正式学生档案不再显示内置演示记录；未录入时显示「暂无记录」。安装目录、程序文件和分发包均使用英文名称。
 
 ## 界面预览
 
@@ -59,7 +59,7 @@
 运行：
 
 ```text
-CampusCue-1.0.0.1-x64-nsis.exe
+CampusCue-1.0.0.2-x64-nsis.exe
 ```
 
 默认安装目录使用英文名称 `CampusCue`。从旧品牌首次切换时，Windows 会把 CampusCue 识别为新应用，不会覆盖旧版；请先退出旧版并导出完整备份，再安装 CampusCue。确认新版本的数据无误后，可选择卸载旧程序。未来 CampusCue 版本保留应用标识 `com.campuscue.desktop`，用于原地升级。
@@ -69,7 +69,7 @@ CampusCue-1.0.0.1-x64-nsis.exe
 将：
 
 ```text
-CampusCue-1.0.0.1-x64-portable.zip
+CampusCue-1.0.0.2-x64-portable.zip
 ```
 
 完整解压到固定文件夹，双击 `Start CampusCue.bat` 或 `CampusCue.exe` 即可运行。
@@ -140,7 +140,7 @@ npm run package:portable
 ## 版本与发布包保留
 
 - `package.json` 使用标准语义化版本 `1.0.0`，保证 npm 和构建工具兼容。
-- `build.buildVersion` 使用 Windows 显示版本 `1.0.0.1`，界面、安装包和免安装包均展示该版本。
+- `build.buildVersion` 使用 Windows 显示版本 `1.0.0.2`，界面、安装包和免安装包均展示该版本。
 - **每个版本独立发布。** 每次软件更新先在本地完成构建、运行验证和隐私检查，再创建新的版本标签和独立的 [GitHub Release](https://github.com/Tactical-Master/CampusCue/releases)，上传文件名带版本号的 Windows 安装版和免安装版。
 - **历史版本全部保留。** 不删除历史 Release，也不删除或覆盖其中的安装版、免安装版；不使用 `--clobber` 替换已发布附件。本地打包脚本遇到同名文件会停止，历史安装包保存在 `release/archive/`，不随源码提交。
 - **每版写明实际变化。** 发布说明按需列出「新增功能」「改进」「修复」，说明相较上一版本改了什么；安装或升级有注意事项时单独说明。首版没有可对比的历史版本，只列当时已支持的功能。

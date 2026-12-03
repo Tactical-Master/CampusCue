@@ -132,7 +132,7 @@ export default function Layout({ page, studentNo, onNavigate, onOpenStudent, chi
           </div>
         </div>
       </header>
-      {state.currentUser.demo && <div className="test-data-notice" role="status"><ShieldCheck size={17} /><span><strong>当前为虚构测试数据</strong>，不含任何真实学生资料。请在“系统设置 → 数据与备份”恢复你的完整备份，或通过信息导入与照片维护录入正式数据。</span></div>}
+      {state.currentUser.demo && <div className="test-data-notice" role="status"><ShieldCheck size={17} /><span><strong>当前使用测试管理员</strong>，内置测试学生为虚构示例；你自行导入的资料不属于示例。请在“系统设置 → 数据与备份”恢复你的完整备份，或通过信息导入与照片维护录入正式数据。</span></div>}
       <main className="page-content">{children}</main>
       <footer className="app-footer"><span>{APP_FULL_NAME} · 本地文件版</span><span><span className="live-dot" />数据、照片与操作日志保存在本机缓存目录</span></footer>
     </div>

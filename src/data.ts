@@ -69,6 +69,13 @@ function makeStudents(): Student[] {
   });
 }
 
+const demoStudentsByNumber = new Map(makeStudents().map((student) => [student.学号, student]));
+
+export function isBuiltInDemoStudent(student: Student): boolean {
+  const original = demoStudentsByNumber.get(student.学号);
+  return !!original && FIELD_KEYS.every((key) => student[key] === original[key]);
+}
+
 export function createSeedState(): AppState {
   const students = makeStudents();
   return {

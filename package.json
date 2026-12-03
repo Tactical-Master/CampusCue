@@ -23,11 +23,11 @@
   "build": {
     "appId": "com.campuscue.desktop",
     "productName": "CampusCue",
-    "buildVersion": "1.0.0.1",
-    "buildNumber": "1",
+    "buildVersion": "1.0.0.2",
+    "buildNumber": "2",
     "extraMetadata": {
-      "displayVersion": "1.0.0.1",
-      "shortVersionWindows": "1.0.0.1"
+      "displayVersion": "1.0.0.2",
+      "shortVersionWindows": "1.0.0.2"
     },
     "asar": false,
     "npmRebuild": false,
