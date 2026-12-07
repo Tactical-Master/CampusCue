@@ -13,6 +13,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:server": "node --test server/*.test.mjs",
+    "test:updater": "node --test electron/*.test.cjs",
     "preview": "node server/server.mjs",
     "start:desktop": "electron .",
     "dist:desktop": "node scripts/build-desktop.mjs",
@@ -23,11 +24,11 @@
   "build": {
     "appId": "com.campuscue.desktop",
     "productName": "CampusCue",
-    "buildVersion": "1.0.0.2",
-    "buildNumber": "2",
+    "buildVersion": "1.0.0.3",
+    "buildNumber": "3",
     "extraMetadata": {
-      "displayVersion": "1.0.0.2",
-      "shortVersionWindows": "1.0.0.2"
+      "displayVersion": "1.0.0.3",
+      "shortVersionWindows": "1.0.0.3"
     },
     "asar": false,
     "npmRebuild": false,
@@ -42,7 +43,8 @@
       "server/**/*",
       "electron/**/*",
       "build/icon.png",
-      "package.json"
+      "package.json",
+      "!**/*.test.cjs"
     ],
     "win": {
       "target": [

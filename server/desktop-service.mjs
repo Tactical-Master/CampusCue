@@ -20,5 +20,9 @@ server.listen(requestedPort, '127.0.0.1', () => {
 });
 
 process.on('message', (message) => {
-  if (message?.type === 'stop') server.close(() => process.exit(0));
+  if (message?.type === 'stop') server.close(async (error) => {
+    if (error) { process.exit(1); return; }
+    await store.queue;
+    process.exit(0);
+  });
 });

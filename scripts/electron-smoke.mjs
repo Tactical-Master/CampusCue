@@ -133,8 +133,18 @@ if (!(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]
 await window.getByRole('button', { name: '还原窗口' }).click();
 await window.getByRole('button', { name: '最大化窗口' }).waitFor({ timeout: 10000 });
 
-await window.locator('.nav-item').filter({ hasText: '系统设置' }).click();
+try {
+  for (const route of ['todos', 'talks', 'risks', 'students', 'photos', 'recognition', 'import', 'photo-manager', 'analytics', 'settings']) {
+    await window.evaluate((route) => { window.location.hash = `/${route}`; }, route);
+    await window.locator('.page-header h1').waitFor({ timeout: 10000 });
+    if (await window.locator('.page-eyebrow').count()) throw new Error(`页面 ${route} 仍有英文眉题。`);
+  }
+} catch (error) {
+  await app.close();
+  throw error;
+}
 await window.locator('.settings-nav').getByRole('button', { name: '关于' }).click();
+await window.locator('.about-title-line').getByRole('button', { name: '检查更新', exact: true }).waitFor({ timeout: 10000 });
 await window.locator('.about-content').waitFor({ timeout: 10000 });
 const about = await window.evaluate(() => ({
   title: document.querySelector('.about-title-line h2')?.textContent,

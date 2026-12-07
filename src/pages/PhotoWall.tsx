@@ -160,7 +160,7 @@ export default function PhotoWall({ onOpenStudent, onNavigate }: { onOpenStudent
   };
 
   return <div>
-    <PageHeader eyebrow="CLASS ROSTER" title="班级学生照片墙" description="以照片辨认与姓名对照的方式，快速熟悉每一名学生。" actions={<><Button icon={<SlidersHorizontal size={16} />} onClick={() => setInfoSettingsOpen(true)}>显示信息设置</Button><Button icon={<Settings2 size={16} />} onClick={() => setClassManagerOpen(true)}>班级管理</Button><Button icon={<Printer size={16} />} onClick={() => window.print()}>打印名单</Button><Button variant="primary" icon={<Upload size={17} />} onClick={() => onNavigate('photo-manager')}>批量上传照片</Button></>} />
+    <PageHeader title="班级学生照片墙" description="以照片辨认与姓名对照的方式，快速熟悉每一名学生。" actions={<><Button icon={<SlidersHorizontal size={16} />} onClick={() => setInfoSettingsOpen(true)}>显示信息设置</Button><Button icon={<Settings2 size={16} />} onClick={() => setClassManagerOpen(true)}>班级管理</Button><Button icon={<Printer size={16} />} onClick={() => window.print()}>打印名单</Button><Button variant="primary" icon={<Upload size={17} />} onClick={() => onNavigate('photo-manager')}>批量上传照片</Button></>} />
     <div className="class-selector">{state.classes.map((item) => {
       const count = state.students.filter((student) => student.班级 === item.name).length;
       return <button key={item.id} className={activeClassId === item.id ? 'active' : ''} onClick={() => switchClass(item.id)}><span className="class-selector-icon"><Users size={20} /></span><div><strong>{item.name}</strong><span>{item.major} · {count}人</span></div>{activeClassId === item.id && <span className="selected-dot" />}</button>;

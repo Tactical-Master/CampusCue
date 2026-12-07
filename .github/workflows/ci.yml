@@ -31,5 +31,8 @@ jobs:
       - name: Test file service
         run: npm run test:server
 
+      - name: Test desktop updater
+        run: npm run test:updater
+
       - name: Build
         run: npm run build

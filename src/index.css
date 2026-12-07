@@ -289,7 +289,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); curs
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin-bottom: 24px; }
 .page-header h1 { margin: 3px 0 5px; font-size: 26px; }
 .page-header p { font-size: 12.5px; }
-.page-eyebrow { color: #8e88cc; font-size: 9.5px; font-weight: 600; letter-spacing: 1.8px; }
 .page-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .link-button, .text-button { display: inline-flex; align-items: center; gap: 3px; padding: 3px 0; color: var(--primary); border: 0; background: transparent; font-size: 12px; white-space: nowrap; }
 .link-button:hover, .text-button:hover { color: var(--primary-hover); text-decoration: underline; text-underline-offset: 3px; }
@@ -1483,6 +1482,8 @@ input.switch:checked::after { transform: translateX(16px); }
 .about-brand-copy { min-width: 0; }
 .about-title-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .about-title-line h2 { font-size: 22px; letter-spacing: -.4px; }
+.about-update-status { margin-top: 4px; color: #68738a; font-size: 11px; }
+.about-update-status:empty { display: none; }
 .about-brand-copy > p { margin-top: 5px; color: #68738a; font-size: 12px; }
 .about-badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
 .about-hero-actions { position: relative; z-index: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }

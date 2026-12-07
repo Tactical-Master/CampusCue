@@ -21,6 +21,17 @@ contextBridge.exposeInMainWorld('campuscueDesktop', {
   exportBackup: () => ipcRenderer.invoke('workbench:export-backup'),
   importBackup: () => ipcRenderer.invoke('workbench:import-backup'),
   openDataDirectory: () => ipcRenderer.invoke('workbench:open-data'),
+  updates: {
+    status: () => ipcRenderer.invoke('campuscue:update-status'),
+    check: () => ipcRenderer.invoke('campuscue:update-check'),
+    apply: () => ipcRenderer.invoke('campuscue:update-apply'),
+    releases: () => ipcRenderer.invoke('campuscue:update-releases'),
+    subscribe: (listener) => {
+      const handler = (_event, status) => listener(status);
+      ipcRenderer.on('campuscue:update-status', handler);
+      return () => ipcRenderer.removeListener('campuscue:update-status', handler);
+    },
+  },
   onExportBackup: (listener) => {
     const handler = () => listener();
     ipcRenderer.on('campuscue-export-backup', handler);

@@ -211,7 +211,7 @@ export default function Students({ onOpenStudent, onNavigate }: { onOpenStudent:
   };
 
   return <div>
-    <PageHeader eyebrow="STUDENT MANAGEMENT" title="学生总览" description="统一查看所带学生底数、关注状态和近期联系情况。" actions={<><Button icon={<School size={17} />} onClick={() => setClassManagerOpen(true)}>班级管理</Button><Button icon={<Image size={17} />} onClick={() => onNavigate('photos')}>班级照片墙</Button><Button variant="primary" icon={<UserPlus size={17} />} onClick={() => setAddOpen(true)}>新增学生</Button></>} />
+    <PageHeader title="学生总览" description="统一查看所带学生底数、关注状态和近期联系情况。" actions={<><Button icon={<School size={17} />} onClick={() => setClassManagerOpen(true)}>班级管理</Button><Button icon={<Image size={17} />} onClick={() => onNavigate('photos')}>班级照片墙</Button><Button variant="primary" icon={<UserPlus size={17} />} onClick={() => setAddOpen(true)}>新增学生</Button></>} />
     <div className="group-tabs">
       <button className={group === '全部学生' ? 'active' : ''} onClick={() => updateFilter(setGroup, '全部学生')}>全部学生<span>{state.students.length}</span></button>
       <button className={group === '重点关注' ? 'active' : ''} onClick={() => updateFilter(setGroup, '重点关注')}>重点关注<span>{state.students.filter((student) => student.riskLevel !== '一般').length}</span></button>

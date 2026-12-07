@@ -11,13 +11,16 @@ const portableOnly = process.argv.includes('--portable-only');
 const release = path.join(root, 'release');
 const setupName = `CampusCue-${version}-x64-nsis.exe`;
 const portableName = `CampusCue-${version}-x64-portable.zip`;
+const manifestName = 'CampusCue-update.json';
+const releaseManifest = path.join(release, `v${version}`, manifestName);
 
 if (process.platform !== 'win32') throw new Error('请在 Windows 上构建 CampusCue 桌面分发包。');
 if (!/^\d+\.\d+\.\d+\.\d+$/.test(version) || version !== build.extraMetadata?.displayVersion) {
   throw new Error('请在 package.json 中设置一致的四段式 buildVersion 和 displayVersion。');
 }
 
-for (const name of portableOnly ? [portableName] : [setupName, portableName]) {
+const outputs = portableOnly ? [portableName] : [setupName, portableName, path.join(`v${version}`, manifestName)];
+for (const name of outputs) {
   const exists = await access(path.join(release, name)).then(() => true, (error) => {
     if (error.code === 'ENOENT') return false;
     throw error;
@@ -48,10 +51,15 @@ try {
   if (!portableOnly) {
     await cp(unpacked, installerInput, { recursive: true });
     run(builder, ['--win', 'nsis', '--x64', '--publish', 'never', `--prepackaged=${installerInput}`, `--config.directories.output=${installerOutput}`, `--config.win.artifactName=${setupName}`]);
+    run('scripts/sign-update.mjs', [path.join(installerOutput, setupName), path.join(staging, manifestName)]);
   }
   run('scripts/package-portable.mjs', [], env);
   await mkdir(release, { recursive: true });
-  if (!portableOnly) await copyFile(path.join(installerOutput, setupName), path.join(release, setupName), constants.COPYFILE_EXCL);
+  if (!portableOnly) {
+    await copyFile(path.join(installerOutput, setupName), path.join(release, setupName), constants.COPYFILE_EXCL);
+    await mkdir(path.dirname(releaseManifest), { recursive: true });
+    await copyFile(path.join(staging, manifestName), releaseManifest, constants.COPYFILE_EXCL);
+  }
   await copyFile(path.join(staging, portableName), path.join(release, portableName), constants.COPYFILE_EXCL);
   console.log(`发布包已保存至 ${release}`);
 } finally {

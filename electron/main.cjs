@@ -1,5 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
-const { fork } = require('node:child_process');
+const { fork, spawn } = require('node:child_process');
+const { registerUpdates } = require('./update-controller.cjs');
+const { handoffUpdate } = require('./update.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const JSZip = require('jszip');
@@ -13,6 +15,8 @@ let service = null;
 let serviceUrl = '';
 let serviceStopPromise = null;
 let quitting = false;
+let closing = false;
+let updateHandoff = false;
 let operationQueue = Promise.resolve();
 
 function runExclusive(operation) {
@@ -133,17 +137,24 @@ function startService(directory, port = 0) {
   });
 }
 
-function stopService() {
+function stopService({ strict = false } = {}) {
   if (serviceStopPromise) return serviceStopPromise;
   serviceStopPromise = new Promise((resolve) => {
-    if (!service) return resolve();
+    if (!service) return resolve(true);
     const child = service;
-    const timeout = setTimeout(() => { try { child.kill(); } catch {} resolve(); }, 5000);
-    child.once('exit', () => { clearTimeout(timeout); if (service === child) service = null; resolve(); });
-    if (child.connected) child.send({ type: 'stop' });
-    else child.kill();
+    const timeout = setTimeout(() => {
+      if (!strict) { try { child.kill(); } catch {} }
+      resolve(false);
+    }, strict ? 15000 : 5000);
+    child.once('exit', (code) => { clearTimeout(timeout); if (service === child) service = null; resolve(code === 0); });
+    if (child.connected) child.send({ type: 'stop' }, (error) => { if (error) { clearTimeout(timeout); resolve(false); } });
+    else if (!strict) child.kill();
   });
-  return serviceStopPromise;
+  const pending = serviceStopPromise;
+  void pending.then((stopped) => {
+    if (!stopped && serviceStopPromise === pending) serviceStopPromise = null;
+  });
+  return pending;
 }
 
 function createMenu() {
@@ -177,13 +188,92 @@ async function flushRenderer() {
   }
 }
 
+async function startUpdateRunner(file, installer) {
+  const code = await fs.readFile(path.join(__dirname, 'update-runner.ps1'), 'utf8');
+  const powershell = path.join(process.env.SystemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  await new Promise((resolve, reject) => {
+    const child = spawn(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(code, 'utf16le').toString('base64')], {
+      detached: true, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'], cwd: path.dirname(file),
+      env: {
+        ...process.env,
+        CAMPUSCUE_UPDATE_FILE: file, CAMPUSCUE_UPDATE_PARENT: String(process.pid),
+        CAMPUSCUE_UPDATE_SIZE: String(installer.size), CAMPUSCUE_UPDATE_SHA256: installer.sha256,
+        CAMPUSCUE_UPDATE_EXE: process.execPath, CAMPUSCUE_UPDATE_VERSION: installer.name.match(/^CampusCue-(\d+\.\d+\.\d+\.\d+)-x64-nsis\.exe$/)?.[1] ?? '',
+        CAMPUSCUE_UPDATE_PROTECTED: JSON.stringify([app.getPath('cache'), app.getPath('userData'), dataDirectory()]),
+      },
+    });
+    let ready = false;
+    let output = '';
+    const fail = (error) => {
+      if (ready) return;
+      clearTimeout(timeout);
+      child.kill();
+      reject(error);
+    };
+    const timeout = setTimeout(() => fail(new Error('安装程序准备超时，未开始更新。')), 20000);
+    child.once('error', () => fail(new Error('无法启动更新程序。')));
+    child.once('exit', () => fail(new Error('安装包最终校验未通过，未开始更新。')));
+    child.stdout.on('data', (chunk) => {
+      output += chunk.toString('utf8');
+      if (!output.includes('\n') || output.trim() !== 'READY') return;
+      ready = true;
+      clearTimeout(timeout);
+      child.stdout.destroy();
+      child.unref();
+      resolve();
+    });
+  });
+}
+
+async function installVerifiedUpdate(file, scope, installer) {
+  if (quitting || closing || updateHandoff || !mainWindow || mainWindow.isDestroyed()) throw new Error('程序正在关闭，请稍后重试。');
+  updateHandoff = true;
+  const window = mainWindow;
+  const directory = dataDirectory();
+  const port = Number(new URL(serviceUrl).port);
+  const previousService = service;
+  const reconnectService = () => {
+    if (quitting || closing || service) return Promise.resolve();
+    return startService(directory, port);
+  };
+  window.setEnabled(false);
+  try {
+    if (scope !== 'currentuser') throw new Error('当前安装方式不支持原地更新，请从发布页手动下载。');
+    await handoffUpdate({
+      save: () => window.webContents.executeJavaScript('Boolean(window.__campuscueFlushSave) && window.__campuscueFlushSave()', true),
+      stop: () => stopService({ strict: true }),
+      launch: () => startUpdateRunner(file, installer),
+    });
+    quitting = true;
+    window.destroy();
+    app.quit();
+  } catch (error) {
+    try {
+      if (service && service === previousService) {
+        previousService.once('exit', () => {
+          void reconnectService().catch(() => dialog.showErrorBox('本地服务未恢复', '更新已取消。请重启知生，重新连接本地数据。'));
+        });
+      } else await reconnectService();
+    } catch { throw new Error('更新未启动，且本地文件服务无法重新连接。请重启知生后再试。'); }
+    throw error;
+  } finally {
+    updateHandoff = false;
+    if (!window.isDestroyed()) window.setEnabled(true);
+  }
+}
+
 async function requestQuit() {
-  if (quitting) return;
-  try { await flushRenderer(); } catch { return; }
-  quitting = true;
-  await stopService();
-  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
-  app.quit();
+  if (quitting || closing || updateHandoff) return;
+  closing = true;
+  try {
+    await runExclusive(async () => {
+      try { await flushRenderer(); } catch { return; }
+      quitting = true;
+      await stopService();
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
+      app.quit();
+    });
+  } finally { closing = false; }
 }
 
 function createWindow(url) {
@@ -321,7 +411,15 @@ async function bootstrap() {
   });
   ipcMain.handle('workbench:window-close', () => { void requestQuit(); });
   ipcMain.handle('workbench:window-is-maximized', (event) => BrowserWindow.fromWebContents(event.sender)?.isMaximized() ?? false);
+  const updates = registerUpdates({
+    app, ipcMain, shell, version: PRODUCT_VERSION, getWindow: () => mainWindow,
+    getServiceUrl: () => serviceUrl, getDataDirectory: dataDirectory,
+    install: (file, scope, installer) => runExclusive(() => installVerifiedUpdate(file, scope, installer)),
+  });
   createWindow(serviceUrl);
+  if (app.isPackaged && process.platform === 'win32') {
+    mainWindow.webContents.once('did-finish-load', () => { void updates.check(); });
+  }
 }
 
 bootstrap().catch(async (error) => {

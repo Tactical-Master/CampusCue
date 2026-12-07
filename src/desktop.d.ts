@@ -1,4 +1,8 @@
-export {};
+export type UpdateStatus =
+  | { phase: 'idle' | 'checking' | 'current' | 'installing' }
+  | { phase: 'available'; version: string; canInstall: boolean }
+  | { phase: 'downloading'; progress: number }
+  | { phase: 'error'; message: string };
 
 declare global {
   interface Window {
@@ -19,6 +23,13 @@ declare global {
       exportBackup: () => Promise<{ canceled: boolean; filePath?: string }>;
       importBackup: () => Promise<{ canceled: boolean; rollbackDirectory?: string }>;
       openDataDirectory: () => Promise<string>;
+      updates?: {
+        status: () => Promise<UpdateStatus>;
+        check: () => Promise<UpdateStatus>;
+        apply: () => Promise<UpdateStatus>;
+        releases: () => Promise<void>;
+        subscribe: (listener: (status: UpdateStatus) => void) => () => void;
+      };
       onExportBackup: (listener: () => void) => () => void;
     };
     __campuscueFlushSave?: () => Promise<boolean>;

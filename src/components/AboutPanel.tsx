@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import type { UpdateStatus } from '../desktop';
 import {
   Check,
   Copy,
@@ -43,6 +45,37 @@ export default function AboutPanel({
   const platform = desktop ? platformNames[desktop.platform] || desktop.platform : 'Web';
   const runtime = desktop?.runtime;
   const mode = desktop ? `${platform} 桌面版` : '浏览器版';
+  const updates = desktop?.platform === 'win32' ? desktop.updates : undefined;
+  const [update, setUpdate] = useState<UpdateStatus>({ phase: 'idle' });
+  useEffect(() => {
+    if (!updates) return;
+    let active = true;
+    let received = false;
+    const unsubscribe = updates.subscribe((status) => {
+      received = true;
+      setUpdate(status);
+    });
+    void updates.status().then((status) => {
+      if (active && !received) setUpdate(status);
+    }, () => {
+      if (active && !received) setUpdate({ phase: 'error', message: '暂时无法获取更新状态，请重试。' });
+    });
+    return () => { active = false; unsubscribe(); };
+  }, [updates]);
+  const updateBusy = update.phase === 'checking' || update.phase === 'downloading' || update.phase === 'installing';
+  const updateLabel = update.phase === 'available' ? `${update.canInstall ? '更新至' : '下载'} v${update.version}`
+    : update.phase === 'checking' ? '正在检查…'
+    : update.phase === 'downloading' ? `正在下载 ${update.progress}%`
+    : update.phase === 'installing' ? '正在保存并安装…'
+    : '检查更新';
+  const runUpdate = async () => {
+    if (!updates || updateBusy) return;
+    try {
+      setUpdate(await (update.phase === 'available' ? updates.apply() : updates.check()));
+    } catch {
+      setUpdate({ phase: 'error', message: '更新未能启动，请稍后重试。' });
+    }
+  };
 
   const copyVersionInfo = async () => {
     const details = [
@@ -77,7 +110,13 @@ export default function AboutPanel({
             <div className="about-title-line">
               <h2>{APP_NAME}</h2>
               <Badge tone="purple">v{version}</Badge>
+              {updates && <Button size="small" variant={update.phase === 'available' ? 'primary' : 'secondary'} disabled={updateBusy} onClick={() => void runUpdate()}>{updateLabel}</Button>}
             </div>
+            {updates && <div className="about-update-status" role="status">
+              {update.phase === 'current' && '已是最新版本。'}
+              {update.phase === 'available' && !update.canInstall && '请从发布页下载适合当前使用方式的版本。'}
+              {update.phase === 'error' && <>{update.message} <Button size="small" variant="ghost" onClick={() => void updates.releases().catch(() => onNotify('无法打开发布页。', 'error'))}>打开发布页</Button></>}
+            </div>}
             <p>{APP_NAME} · {APP_ENGLISH_NAME}，面向高校辅导员的本地学生工作台</p>
             <div className="about-badges">
               <Badge tone="green" dot>{mode}</Badge>

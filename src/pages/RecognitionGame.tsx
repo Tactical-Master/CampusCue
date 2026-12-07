@@ -104,7 +104,7 @@ export default function RecognitionGame({ onOpenStudent, onNavigate }: { onOpenS
   };
 
   return <div className="recognition-page">
-    <PageHeader eyebrow="MEET YOUR STUDENTS" title="认人挑战" description="看照片、记姓名、认信息，在轻松的练习中熟悉每一位同学。" actions={status !== 'idle' ? <Button icon={<RotateCcw size={16} />} onClick={() => setStatus('idle')}>调整挑战设置</Button> : <Badge tone="purple"><Sparkles size={13} />辅导员记忆训练</Badge>} />
+    <PageHeader title="认人挑战" description="看照片、记姓名、认信息，在轻松的练习中熟悉每一位同学。" actions={status !== 'idle' ? <Button icon={<RotateCcw size={16} />} onClick={() => setStatus('idle')}>调整挑战设置</Button> : <Badge tone="purple"><Sparkles size={13} />辅导员记忆训练</Badge>} />
 
     {status === 'idle' && <section className="recognition-hero">
       <div className="recognition-hero-copy">
